@@ -1,8 +1,10 @@
 pipeline {
     agent any
+
     triggers {
         pollSCM('H/2 * * * *')
     }
+    
     stages {
         stage('Install Dependencies') {
             steps {
@@ -16,7 +18,17 @@ pipeline {
                 sh '.venv/bin/python -m pytest'
             }
         }
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                        def scannerHome = tool 'SonarScanner'
 
+                        withSonarQubeEnv('SonarQube') {
+                            sh "${scannerHome}/bin/sonar-scanner -Dsonar.qualitygate.wait=true"
+                        }
+                }
+            }
+        }
         stage('Build') {
             steps {
                 sh 'mkdir -p dist'
